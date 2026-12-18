@@ -1,0 +1,54 @@
+@model ProblemFormModel
+@{
+    var isEdit = Model.Id.HasValue;
+    ViewData["Title"] = isEdit ? "Редакция на задача" : "Нова задача";
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Управление</a></li>
+        <li class="breadcrumb-item"><a asp-action="Contest" asp-route-id="@Model.ContestId">@Model.ContestTitle</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@ViewData["Title"]</li>
+    </ol>
+</nav>
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<form asp-action="@(isEdit ? "EditProblem" : "CreateProblem")" asp-route-id="@Model.Id" method="post" class="row g-3">
+    <div asp-validation-summary="ModelOnly" class="text-danger col-12"></div>
+    <input type="hidden" asp-for="ContestId" />
+    <input type="hidden" asp-for="ContestTitle" />
+    <div class="col-md-6">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger small"></span>
+    </div>
+    <div class="col-md-2">
+        <label asp-for="TimeLimitMs" class="form-label"></label>
+        <input asp-for="TimeLimitMs" class="form-control" />
+        <span asp-validation-for="TimeLimitMs" class="text-danger small"></span>
+    </div>
+    <div class="col-md-2">
+        <label asp-for="MemoryLimitMb" class="form-label"></label>
+        <input asp-for="MemoryLimitMb" class="form-control" />
+        <span asp-validation-for="MemoryLimitMb" class="text-danger small"></span>
+    </div>
+    <div class="col-md-2">
+        <label asp-for="CheckerType" class="form-label"></label>
+        <select asp-for="CheckerType" class="form-select">
+            <option value="@CheckerType.Tokens">@CheckerType.Tokens.ToText()</option>
+            <option value="@CheckerType.Exact">@CheckerType.Exact.ToText()</option>
+        </select>
+    </div>
+    <div class="col-12">
+        <label asp-for="Statement" class="form-label"></label>
+        <textarea asp-for="Statement" class="form-control code-editor" rows="14"></textarea>
+        <span asp-validation-for="Statement" class="text-danger small"></span>
+        <div class="form-text">Поддържа Markdown: **удебелен**, *курсив*, списъци и таблици. HTML не се допуска.</div>
+    </div>
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Запази</button>
+        <a class="btn btn-link" asp-action="Contest" asp-route-id="@Model.ContestId">Отказ</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

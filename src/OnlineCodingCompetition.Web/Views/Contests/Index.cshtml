@@ -1,0 +1,41 @@
+@model IReadOnlyList<ContestSummary>
+@{
+    ViewData["Title"] = "Състезания";
+}
+<h1 class="h3 mb-3">Състезания</h1>
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Още няма публикувани състезания.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Състезание</th>
+                    <th>Състояние</th>
+                    <th>Записване до</th>
+                    <th>Начало</th>
+                    <th>Край</th>
+                    <th class="text-end">Задачи</th>
+                    <th class="text-end">Участници</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var contest in Model)
+                {
+                    <tr>
+                        <td><a asp-action="Details" asp-route-id="@contest.Id">@contest.Title</a></td>
+                        <td><partial name="_ContestStatus" model="contest.Status" /></td>
+                        <td>@Time.Format(contest.RegistrationEnd)</td>
+                        <td>@Time.Format(contest.StartTime)</td>
+                        <td>@Time.Format(contest.EndTime)</td>
+                        <td class="text-end">@contest.ProblemsCount</td>
+                        <td class="text-end">@contest.ParticipantsCount</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

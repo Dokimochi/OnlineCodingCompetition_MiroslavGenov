@@ -1,0 +1,11 @@
+@model StatusCodeViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+<div class="text-center py-5 error-page">
+    <div class="display-1 fw-bold text-secondary">404</div>
+    <h1 class="h3">@Model.Title</h1>
+    <p class="text-muted">@Model.Message</p>
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Към началото</a>
+    <a class="btn btn-outline-secondary" asp-controller="Contests" asp-action="Index">Състезания</a>
+</div>

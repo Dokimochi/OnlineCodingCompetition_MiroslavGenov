@@ -1,0 +1,46 @@
+@model IReadOnlyList<SubmissionSummary>
+@{
+    var showUser = ViewData["ShowUser"] as bool? ?? false;
+}
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Изпратено</th>
+                @if (showUser)
+                {
+                    <th>Участник</th>
+                }
+                <th>Задача</th>
+                <th>Език</th>
+                <th>Статус</th>
+                <th class="text-end">Точки</th>
+                <th class="text-end">Време</th>
+                <th class="text-end">Памет</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var submission in Model)
+            {
+                <tr>
+                    <td><a asp-controller="Submissions" asp-action="Details" asp-route-id="@submission.Id">@submission.Id</a></td>
+                    <td class="text-nowrap">@Time.Format(submission.SubmittedOn, "dd.MM.yyyy HH:mm:ss")</td>
+                    @if (showUser)
+                    {
+                        <td>@submission.UserName</td>
+                    }
+                    <td>
+                        <a asp-controller="Problems" asp-action="Details" asp-route-id="@submission.ProblemId">@submission.ProblemTitle</a>
+                        <div class="small text-muted">@submission.ContestTitle</div>
+                    </td>
+                    <td>@submission.LanguageName</td>
+                    <td><partial name="_SubmissionStatus" model="submission.Status" /></td>
+                    <td class="text-end">@(submission.Points?.ToString() ?? "–") / @submission.MaxPoints</td>
+                    <td class="text-end">@(submission.ExecutionTimeMs.HasValue ? $"{submission.ExecutionTimeMs} ms" : "–")</td>
+                    <td class="text-end">@(submission.MemoryUsedKb > 0 ? $"{submission.MemoryUsedKb / 1024.0:0.0} MB" : "–")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

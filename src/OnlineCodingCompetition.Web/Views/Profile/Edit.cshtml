@@ -1,0 +1,44 @@
+@model ProfileFormModel
+@{
+    ViewData["Title"] = "Профил";
+}
+<h1 class="h3 mb-3">Профил</h1>
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="row g-2">
+                <div class="col-sm-6 mb-2">
+                    <label asp-for="FirstName" class="form-label"></label>
+                    <input asp-for="FirstName" class="form-control" />
+                    <span asp-validation-for="FirstName" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6 mb-2">
+                    <label asp-for="LastName" class="form-label"></label>
+                    <input asp-for="LastName" class="form-control" />
+                    <span asp-validation-for="LastName" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="mb-2">
+                <label asp-for="Grade" class="form-label"></label>
+                <select asp-for="Grade" class="form-select" asp-items="@(new SelectList(Enumerable.Range(1, 12)))">
+                    <option value="">Не съм ученик</option>
+                </select>
+                <span asp-validation-for="Grade" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="SchoolId" class="form-label"></label>
+                <select asp-for="SchoolId" class="form-select"
+                        asp-items="@(new SelectList(Model.Schools.Select(s => new { s.Id, Name = $"{s.Name}, {s.City}" }), "Id", "Name"))">
+                    <option value="">Без училище</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Запази</button>
+            <a class="btn btn-link" asp-area="Identity" asp-page="/Account/Manage/ChangePassword">Смяна на паролата</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

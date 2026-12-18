@@ -1,0 +1,12 @@
+@model ContestStatus
+@{
+    var css = Model switch
+    {
+        ContestStatus.Running => "bg-success",
+        ContestStatus.RegistrationOpen => "bg-primary",
+        ContestStatus.Upcoming or ContestStatus.RegistrationClosed => "bg-info text-dark",
+        ContestStatus.Finished => "bg-secondary",
+        _ => "bg-light text-dark border",
+    };
+}
+<span class="badge @css">@Model.ToText()</span>

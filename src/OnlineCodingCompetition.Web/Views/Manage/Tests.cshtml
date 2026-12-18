@@ -1,0 +1,85 @@
+@model ProblemTestsViewModel
+@{
+    var testsPage = Model.Page;
+    ViewData["Title"] = "Тестове – " + testsPage.ProblemTitle;
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Управление</a></li>
+        <li class="breadcrumb-item"><a asp-action="Contest" asp-route-id="@testsPage.ContestId">@testsPage.ContestTitle</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Тестове: @testsPage.ProblemTitle</li>
+    </ol>
+</nav>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Тестове: @testsPage.ProblemTitle</h1>
+    <span class="badge bg-secondary">@testsPage.Tests.Count теста · @testsPage.TotalPoints т.</span>
+    <a class="btn btn-sm btn-outline-secondary ms-auto" asp-controller="Problems" asp-action="Details" asp-route-id="@testsPage.ProblemId">Към задачата</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        @if (testsPage.Tests.Count == 0)
+        {
+            <div class="alert alert-warning">Задачата няма тестове. Без тестове решенията винаги получават 0 точки.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead><tr><th>#</th><th>Вход</th><th>Очакван изход</th><th class="text-end">Точки</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var test in testsPage.Tests)
+                        {
+                            <tr>
+                                <td>@test.OrderIndex @(test.IsSample ? "(примерен)" : string.Empty)</td>
+                                <td><pre class="sample mb-0">@test.Input</pre></td>
+                                <td><pre class="sample mb-0">@test.ExpectedOutput</pre></td>
+                                <td class="text-end">@test.Points</td>
+                                <td class="text-end">
+                                    <form asp-action="DeleteTest" asp-route-testId="@test.Id" method="post" onsubmit="return confirm('Да изтрия ли теста?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Изтрий</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header">Нов тест</div>
+            <div class="card-body">
+                <form asp-action="AddTest" asp-route-id="@testsPage.ProblemId" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+                    <div class="mb-2">
+                        <label asp-for="Form.Input" class="form-label"></label>
+                        <textarea asp-for="Form.Input" class="form-control code-editor" rows="4"></textarea>
+                    </div>
+                    <div class="mb-2">
+                        <label asp-for="Form.ExpectedOutput" class="form-label"></label>
+                        <textarea asp-for="Form.ExpectedOutput" class="form-control code-editor" rows="3"></textarea>
+                        <span asp-validation-for="Form.ExpectedOutput" class="text-danger small"></span>
+                    </div>
+                    <div class="row g-2 align-items-end mb-3">
+                        <div class="col-5">
+                            <label asp-for="Form.Points" class="form-label"></label>
+                            <input asp-for="Form.Points" class="form-control" />
+                            <span asp-validation-for="Form.Points" class="text-danger small"></span>
+                        </div>
+                        <div class="col-7 form-check ps-4">
+                            <input asp-for="Form.IsSample" class="form-check-input" />
+                            <label asp-for="Form.IsSample" class="form-check-label small"></label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Добави</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,90 @@
+@model ContestManagePage
+@{
+    ViewData["Title"] = "Управление – " + Model.Title;
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Управление</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+    </ol>
+</nav>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">@Model.Title</h1>
+    <partial name="_ContestStatus" model="Model.Status" />
+    <div class="ms-auto d-flex gap-2">
+        <a class="btn btn-outline-secondary" asp-controller="Contests" asp-action="Details" asp-route-id="@Model.Id">Преглед</a>
+        <a class="btn btn-outline-secondary" asp-controller="Contests" asp-action="Ranking" asp-route-id="@Model.Id">Класиране</a>
+        <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Редактирай</a>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Да изтрия ли състезанието заедно със задачите и тестовете?');">
+            <button type="submit" class="btn btn-outline-danger">Изтрий</button>
+        </form>
+    </div>
+</div>
+<p class="text-muted">@Time.Format(Model.StartTime) – @Time.Format(Model.EndTime) · @Model.SubmissionsCount изпратени решения</p>
+
+<div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+    <h2 class="h5 mb-0">Задачи</h2>
+    <a class="btn btn-sm btn-primary" asp-action="CreateProblem" asp-route-contestId="@Model.Id">Нова задача</a>
+</div>
+@if (Model.Problems.Count == 0)
+{
+    <p class="text-muted">Още няма задачи.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th></th><th>Задача</th><th class="text-end">Тестове</th><th class="text-end">Точки</th><th class="text-end">Решения</th><th class="text-end">Приети</th><th class="text-end">Решили</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var problem in Model.Problems)
+                {
+                    <tr>
+                        <td class="fw-semibold">@problem.Label</td>
+                        <td><a asp-controller="Problems" asp-action="Details" asp-route-id="@problem.Id">@problem.Title</a></td>
+                        <td class="text-end @(problem.TestsCount == 0 ? "text-danger fw-semibold" : string.Empty)">@problem.TestsCount</td>
+                        <td class="text-end">@problem.MaxPoints</td>
+                        <td class="text-end">@problem.SubmissionsCount</td>
+                        <td class="text-end">@problem.AcceptedCount</td>
+                        <td class="text-end">@problem.SolvedByCount</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Tests" asp-route-id="@problem.Id">Тестове</a>
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="EditProblem" asp-route-id="@problem.Id">Редактирай</a>
+                            <form class="d-inline" asp-action="DeleteProblem" asp-route-id="@problem.Id" asp-route-contestId="@Model.Id" method="post"
+                                  onsubmit="return confirm('Да изтрия ли задачата?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Изтрий</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<h2 class="h5 mt-4">Записани участници (@Model.Participants.Count)</h2>
+@if (Model.Participants.Count == 0)
+{
+    <p class="text-muted">Още няма записани участници.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm">
+            <thead><tr><th>Име</th><th>Имейл</th><th>Училище</th><th>Клас</th><th>Записан</th></tr></thead>
+            <tbody>
+                @foreach (var participant in Model.Participants)
+                {
+                    <tr>
+                        <td>@participant.Name</td>
+                        <td>@participant.Email</td>
+                        <td>@(participant.School ?? "–")</td>
+                        <td>@(participant.Grade?.ToString() ?? "–")</td>
+                        <td>@Time.Format(participant.RegisteredOn)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

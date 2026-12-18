@@ -1,0 +1,106 @@
+@model ProblemDetailsViewModel
+@inject MarkdownRenderer Markdown
+@{
+    var problem = Model.Problem;
+    ViewData["Title"] = problem.Title;
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Contests" asp-action="Index">Състезания</a></li>
+        <li class="breadcrumb-item"><a asp-controller="Contests" asp-action="Details" asp-route-id="@problem.ContestId">@problem.ContestTitle</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@problem.Label. @problem.Title</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap align-items-center gap-2">
+    <h1 class="h3 mb-0">@problem.Label. @problem.Title</h1>
+    @if (problem.CanManage)
+    {
+        <a class="btn btn-sm btn-outline-secondary" asp-controller="Manage" asp-action="EditProblem" asp-route-id="@problem.Id">Редактирай</a>
+        <a class="btn btn-sm btn-outline-secondary" asp-controller="Manage" asp-action="Tests" asp-route-id="@problem.Id">Тестове</a>
+    }
+</div>
+<p class="text-muted small mt-1">
+    Време: @problem.TimeLimitMs ms · Памет: @problem.MemoryLimitMb MB · Точки: @problem.MaxPoints · Сравняване: @problem.CheckerType.ToText()
+</p>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="statement">@Markdown.Render(problem.Statement)</div>
+
+        @for (var i = 0; i < problem.Samples.Count; i++)
+        {
+            <h2 class="h6 mt-4">Пример @(i + 1)</h2>
+            <div class="row g-2">
+                <div class="col-sm-6">
+                    <div class="small text-muted">Вход</div>
+                    <pre class="sample">@problem.Samples[i].Input</pre>
+                </div>
+                <div class="col-sm-6">
+                    <div class="small text-muted">Изход</div>
+                    <pre class="sample">@problem.Samples[i].Output</pre>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header">Изпрати решение</div>
+            <div class="card-body">
+                @if (problem.CanSubmit)
+                {
+                    @if (problem.IsPractice)
+                    {
+                        <div class="alert alert-info small py-2">Състезанието е приключило. Решенията са за тренировка и не влизат в класирането.</div>
+                    }
+                    <form asp-action="Submit" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+                        <input type="hidden" asp-for="Form.ProblemId" />
+                        <div class="mb-2">
+                            <label asp-for="Form.LanguageId" class="form-label"></label>
+                            <select asp-for="Form.LanguageId" class="form-select"
+                                    asp-items="@(new SelectList(problem.Languages, nameof(LanguageOption.Id), nameof(LanguageOption.Name)))"></select>
+                            <span asp-validation-for="Form.LanguageId" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-2">
+                            <label asp-for="Form.SourceCode" class="form-label"></label>
+                            <textarea asp-for="Form.SourceCode" class="form-control code-editor" rows="16" spellcheck="false"></textarea>
+                            <span asp-validation-for="Form.SourceCode" class="text-danger small"></span>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Изпрати</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">@problem.SubmitBlockedReason</p>
+                    @if (User.Identity?.IsAuthenticated != true)
+                    {
+                        <a class="btn btn-primary mt-2" asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Context.Request.Path">Вход</a>
+                    }
+                }
+            </div>
+        </div>
+
+        @if (problem.MySubmissions.Count > 0)
+        {
+            <h2 class="h6 mt-4">Последни решения</h2>
+            <ul class="list-group">
+                @foreach (var submission in problem.MySubmissions)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <a asp-controller="Submissions" asp-action="Details" asp-route-id="@submission.Id">@Time.Format(submission.SubmittedOn, "dd.MM HH:mm:ss")</a>
+                        <span>
+                            <partial name="_SubmissionStatus" model="submission.Status" />
+                            <span class="ms-1">@(submission.Points?.ToString() ?? "–") т.</span>
+                        </span>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

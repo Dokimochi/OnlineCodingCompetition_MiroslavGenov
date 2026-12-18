@@ -1,0 +1,12 @@
+@model SubmissionStatus
+@{
+    var css = Model switch
+    {
+        SubmissionStatus.Accepted => "bg-success",
+        SubmissionStatus.Queued or SubmissionStatus.Running => "bg-secondary",
+        SubmissionStatus.CompilationError => "bg-warning text-dark",
+        SubmissionStatus.SystemError => "bg-dark",
+        _ => "bg-danger",
+    };
+}
+<span class="badge @css" data-status="@Model">@Model.ToText()</span>
