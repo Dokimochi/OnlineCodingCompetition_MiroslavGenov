@@ -12,11 +12,17 @@ public class ProgrammingLanguage
     [MaxLength(DataConstants.LanguageNameMaxLength)]
     public string Name { get; set; } = null!;
 
+    /// <summary>Постоянен код на езика (cpp, csharp, java, python, javascript). По него проверката избира как да компилира.</summary>
     [Required]
-    [MaxLength(DataConstants.FileExtensionMaxLength)]
-    public string FileExtension { get; set; } = null!;
+    [MaxLength(DataConstants.LanguageCodeMaxLength)]
+    public string Code { get; set; } = null!;
 
-    /// <summary>Празно за езици, които не се компилират (Python, JavaScript).</summary>
+    /// <summary>Име на файла, в който се записва кодът (напр. main.cpp, Main.java).</summary>
+    [Required]
+    [MaxLength(DataConstants.SourceFileNameMaxLength)]
+    public string SourceFileName { get; set; } = null!;
+
+    /// <summary>Празно за езици, които не се компилират (Python, JavaScript) и за C#, който се компилира от вградения компилатор.</summary>
     [MaxLength(DataConstants.CommandMaxLength)]
     public string? CompileCommand { get; set; }
 

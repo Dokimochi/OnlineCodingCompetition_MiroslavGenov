@@ -14,7 +14,8 @@ public static class DataConstants
     public const int DescriptionMaxLength = 2000;
 
     public const int LanguageNameMaxLength = 50;
-    public const int FileExtensionMaxLength = 10;
+    public const int LanguageCodeMaxLength = 20;
+    public const int SourceFileNameMaxLength = 50;
     public const int CommandMaxLength = 300;
 
     public const int SourceCodeMaxLength = 65536;
