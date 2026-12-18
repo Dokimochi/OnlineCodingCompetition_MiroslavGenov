@@ -1,0 +1,2 @@
+@model TestVerdict
+<span class="badge @(Model == TestVerdict.Accepted ? "bg-success" : "bg-danger")">@Model.ToText()</span>

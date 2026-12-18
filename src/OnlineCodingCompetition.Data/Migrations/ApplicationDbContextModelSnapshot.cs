@@ -462,14 +462,14 @@ namespace OnlineCodingCompetition.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<string>("CompileCommand")
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
-
-                    b.Property<string>("FileExtension")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
 
                     b.Property<bool>("IsEnabled")
                         .HasColumnType("bit");
@@ -484,7 +484,15 @@ namespace OnlineCodingCompetition.Data.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
+                    b.Property<string>("SourceFileName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
 
                     b.HasIndex("Name")
                         .IsUnique();
@@ -495,45 +503,49 @@ namespace OnlineCodingCompetition.Data.Migrations
                         new
                         {
                             Id = 1,
+                            Code = "cpp",
                             CompileCommand = "g++ -std=c++17 -O2 -o main main.cpp",
-                            FileExtension = ".cpp",
                             IsEnabled = true,
                             Name = "C++ 17",
-                            RunCommand = "./main"
+                            RunCommand = "./main",
+                            SourceFileName = "main.cpp"
                         },
                         new
                         {
                             Id = 2,
-                            CompileCommand = "dotnet build -c Release -o out",
-                            FileExtension = ".cs",
+                            Code = "csharp",
                             IsEnabled = true,
                             Name = "C# (.NET 8)",
-                            RunCommand = "dotnet out/Solution.dll"
+                            RunCommand = "dotnet main.dll",
+                            SourceFileName = "main.cs"
                         },
                         new
                         {
                             Id = 3,
+                            Code = "java",
                             CompileCommand = "javac Main.java",
-                            FileExtension = ".java",
                             IsEnabled = true,
-                            Name = "Java 21",
-                            RunCommand = "java Main"
+                            Name = "Java",
+                            RunCommand = "java -Xss64m Main",
+                            SourceFileName = "Main.java"
                         },
                         new
                         {
                             Id = 4,
-                            FileExtension = ".py",
+                            Code = "python",
                             IsEnabled = true,
                             Name = "Python 3",
-                            RunCommand = "python3 main.py"
+                            RunCommand = "python3 main.py",
+                            SourceFileName = "main.py"
                         },
                         new
                         {
                             Id = 5,
-                            FileExtension = ".js",
+                            Code = "javascript",
                             IsEnabled = true,
                             Name = "JavaScript (Node.js)",
-                            RunCommand = "node main.js"
+                            RunCommand = "node main.js",
+                            SourceFileName = "main.js"
                         });
                 });
 

@@ -1,0 +1,49 @@
+@model IReadOnlyList<ManagedContest>
+@{
+    ViewData["Title"] = "Управление на състезания";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@(User.IsAdmin() ? "Всички състезания" : "Моите състезания")</h1>
+    <div>
+        <a class="btn btn-outline-secondary" asp-action="Submissions">Проверки</a>
+        <a class="btn btn-primary" asp-action="Create">Ново състезание</a>
+    </div>
+</div>
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Още нямате състезания.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Състезание</th><th>Състояние</th><th>Начало</th>
+                    <th class="text-end">Задачи</th><th class="text-end">Участници</th><th class="text-end">Решения</th>
+                    @if (User.IsAdmin())
+                    {
+                        <th>Организатор</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var contest in Model)
+                {
+                    <tr>
+                        <td><a asp-action="Contest" asp-route-id="@contest.Id">@contest.Title</a></td>
+                        <td><partial name="_ContestStatus" model="contest.Status" /></td>
+                        <td>@Time.Format(contest.StartTime)</td>
+                        <td class="text-end">@contest.ProblemsCount</td>
+                        <td class="text-end">@contest.ParticipantsCount</td>
+                        <td class="text-end">@contest.SubmissionsCount</td>
+                        @if (User.IsAdmin())
+                        {
+                            <td>@contest.CreatorName</td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

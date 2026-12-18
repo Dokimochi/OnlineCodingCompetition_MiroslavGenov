@@ -1,0 +1,13 @@
+@model IReadOnlyList<SubmissionSummary>
+@{
+    ViewData["Title"] = "Моите решения";
+}
+<h1 class="h3 mb-3">Моите решения</h1>
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Още нямате изпратени решения. <a asp-controller="Contests" asp-action="Index">Към състезанията</a></p>
+}
+else
+{
+    <partial name="_SubmissionsTable" model="Model" />
+}

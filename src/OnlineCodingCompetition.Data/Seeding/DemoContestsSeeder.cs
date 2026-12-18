@@ -7,11 +7,14 @@ using OnlineCodingCompetition.Data.Entities;
 using OnlineCodingCompetition.Data.Enums;
 
 /// <summary>
-/// Две демо състезания: едно приключило (със задачи, решения и класиране)
-/// и едно предстоящо с отворено записване. Датите се смятат спрямо момента на seeding.
+/// Три демо състезания: приключило (със задачи, решения и класиране), предстоящо с отворено записване
+/// и тренировъчно, което тече в момента и в което демо участникът може да изпраща решения.
+/// Датите се смятат спрямо момента на seeding.
 /// </summary>
 public class DemoContestsSeeder : ISeeder
 {
+    public const string PracticeTitle = "Тренировъчно състезание";
+
     private const int CppId = 1;
     private const int CSharpId = 2;
     private const int JavaId = 3;
@@ -19,11 +22,6 @@ public class DemoContestsSeeder : ISeeder
 
     public async Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider)
     {
-        if (await dbContext.Contests.AnyAsync())
-        {
-            return;
-        }
-
         var users = await dbContext.Users.ToDictionaryAsync(u => u.Email!);
         if (!users.TryGetValue(DemoAccounts.OrganizerEmail, out var organizer))
         {
@@ -36,6 +34,17 @@ public class DemoContestsSeeder : ISeeder
         var ivan = users[DemoAccounts.ContestantEmail];
         var elena = users[DemoAccounts.SecondContestantEmail];
         var petar = users[DemoAccounts.ThirdContestantEmail];
+
+        if (!await dbContext.Contests.AnyAsync(c => c.Title == PracticeTitle))
+        {
+            await SeedPracticeContestAsync(dbContext, organizer, ivan, elena);
+        }
+
+        // Есенното и зимното състезание се добавят само в празна база.
+        if (await dbContext.Contests.AnyAsync(c => c.Title != PracticeTitle))
+        {
+            return;
+        }
 
         var now = DateTime.UtcNow;
         var today = new DateTime(now.Year, now.Month, now.Day, 7, 0, 0, DateTimeKind.Utc);
@@ -183,6 +192,70 @@ public class DemoContestsSeeder : ISeeder
             });
     }
 
+    private static async Task SeedPracticeContestAsync(
+        ApplicationDbContext dbContext, ApplicationUser organizer, ApplicationUser ivan, ApplicationUser elena)
+    {
+        var now = DateTime.UtcNow;
+        var today = new DateTime(now.Year, now.Month, now.Day, 7, 0, 0, DateTimeKind.Utc);
+        var start = today.AddDays(-1).AddHours(1);
+
+        var practice = new Contest
+        {
+            Title = PracticeTitle,
+            Description = "Тече в момента и е отворено 60 дни. Класирането е по ICPC: брой решени задачи, " +
+                          "после наказателно време (минути до решението + 20 минути за всеки грешен опит).",
+            RegistrationStart = today.AddDays(-3),
+            RegistrationEnd = today.AddDays(-1),
+            StartTime = start,
+            EndTime = start.AddDays(60),
+            ScoringType = ScoringType.Icpc,
+            IsPublished = true,
+            Creator = organizer,
+            CreatedOn = today.AddDays(-4),
+        };
+
+        var sum = new Problem
+        {
+            Title = "Сбор на две числа",
+            Statement = "Дадени са две цели числа A и B (|A|, |B| ≤ 10^9). Изведете сбора им.\n\n" +
+                        "**Вход:** един ред с A и B.\n\n**Изход:** едно цяло число.",
+            OrderIndex = 1,
+            TimeLimitMs = 1000,
+            MemoryLimitMb = 256,
+            CheckerType = CheckerType.Tokens,
+            CreatedOn = practice.CreatedOn,
+        };
+        AddTests(sum, ("2 3", "5", 0, true), ("-5 12", "7", 30, false),
+            ("1000000000 1000000000", "2000000000", 30, false), ("0 0", "0", 40, false));
+
+        var gcd = new Problem
+        {
+            Title = "Най-голям общ делител",
+            Statement = "Дадени са две естествени числа A и B (1 ≤ A, B ≤ 10^9). Изведете най-големия им общ делител.\n\n" +
+                        "**Вход:** един ред с A и B.\n\n**Изход:** едно цяло число.",
+            OrderIndex = 2,
+            TimeLimitMs = 1000,
+            MemoryLimitMb = 256,
+            CheckerType = CheckerType.Tokens,
+            CreatedOn = practice.CreatedOn,
+        };
+        AddTests(gcd, ("12 18", "6", 0, true), ("17 5", "1", 30, false), ("100 75", "25", 30, false), ("1071 462", "21", 40, false));
+
+        practice.Problems.Add(sum);
+        practice.Problems.Add(gcd);
+        foreach (var user in new[] { ivan, elena })
+        {
+            practice.Participants.Add(new ContestParticipant { User = user, Grade = user.Grade, RegisteredOn = today.AddDays(-2) });
+        }
+
+        const TestVerdict ok = TestVerdict.Accepted;
+        await dbContext.Contests.AddAsync(practice);
+        await dbContext.Submissions.AddRangeAsync(
+            Judged(sum, elena, PythonId, Code.PythonSum, start.AddMinutes(95), ok, ok, ok, ok),
+            Judged(gcd, elena, PythonId, Code.PythonGcdBug, start.AddMinutes(130), TestVerdict.WrongAnswer, ok, TestVerdict.WrongAnswer, TestVerdict.WrongAnswer));
+        await dbContext.SaveChangesAsync();
+    }
+
     private static void AddTests(Problem problem, params (string Input, string Output, int Points, bool IsSample)[] tests)
     {
         for (var i = 0; i < tests.Length; i++)
@@ -278,6 +351,10 @@ public class DemoContestsSeeder : ISeeder
             "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n" +
             "        long n = new Scanner(System.in).nextLong();\n        int sum = 0;\n" +
             "        while (n > 0) { sum += n % 10; n /= 10; }\n        System.out.println(sum);\n    }\n}\n";
+
+        public const string PythonSum = "a, b = map(int, input().split())\nprint(a + b)\n";
+
+        public const string PythonGcdBug = "a, b = map(int, input().split())\nprint(min(a, b) if max(a, b) % min(a, b) == 0 else 1)\n";
 
         public const string CSharpLongestRun =
             "var n = int.Parse(Console.ReadLine()!);\nvar a = Console.ReadLine()!.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();\n" +

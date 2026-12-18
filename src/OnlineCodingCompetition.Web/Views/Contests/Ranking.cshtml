@@ -1,0 +1,85 @@
+@model RankingPage
+@{
+    ViewData["Title"] = "Класиране – " + Model.ContestTitle;
+    var isIcpc = Model.ScoringType == ScoringType.Icpc;
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Състезания</a></li>
+        <li class="breadcrumb-item"><a asp-action="Details" asp-route-id="@Model.ContestId">@Model.ContestTitle</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Класиране</li>
+    </ol>
+</nav>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+    <h1 class="h3 mb-0">Класиране</h1>
+    <partial name="_ContestStatus" model="Model.Status" />
+</div>
+<p class="text-muted">@Model.ScoringType.ToText(). Броят се решенията, изпратени по време на състезанието.</p>
+
+@if (Model.Rows.Count == 0)
+{
+    <p class="text-muted">Още няма записани участници.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle ranking">
+            <thead class="table-light">
+                <tr>
+                    <th class="text-end">#</th>
+                    <th>Участник</th>
+                    @foreach (var problem in Model.Problems)
+                    {
+                        <th class="text-center" title="@problem.Title">@problem.Label</th>
+                    }
+                    <th class="text-end">@(isIcpc ? "Решени" : "Точки")</th>
+                    @if (isIcpc)
+                    {
+                        <th class="text-end" title="Наказателно време в минути">Време</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr class="@(row.Participant.UserId == User.GetUserId() ? "table-primary" : string.Empty)">
+                        <td class="text-end fw-semibold">@row.Rank</td>
+                        <td>
+                            @row.Participant.Name
+                            @if (row.Participant.School != null)
+                            {
+                                <div class="small text-muted">@row.Participant.School@(row.Participant.Grade.HasValue ? $", {row.Participant.Grade} клас" : string.Empty)</div>
+                            }
+                        </td>
+                        @foreach (var cell in row.Cells)
+                        {
+                            var css = cell.Solved ? "cell-solved" : cell.Attempts > 0 ? (cell.Points > 0 ? "cell-partial" : "cell-failed") : string.Empty;
+                            <td class="text-center @css">
+                                @if (cell.Attempts > 0)
+                                {
+                                    @if (isIcpc)
+                                    {
+                                        <span>@(cell.Solved ? "+" : "−")@(cell.Attempts > 1 || !cell.Solved ? cell.Attempts.ToString() : string.Empty)</span>
+                                        @if (cell.SolvedAtMinute.HasValue)
+                                        {
+                                            <div class="small text-muted">@cell.SolvedAtMinute мин.</div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span>@cell.Points</span>
+                                    }
+                                }
+                            </td>
+                        }
+                        <td class="text-end fw-semibold">@row.Score</td>
+                        @if (isIcpc)
+                        {
+                            <td class="text-end">@row.Penalty</td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

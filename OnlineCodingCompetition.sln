@@ -11,9 +11,13 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OnlineCodingCompetition.Ser
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OnlineCodingCompetition.Web", "src\OnlineCodingCompetition.Web\OnlineCodingCompetition.Web.csproj", "{1B2A69D9-0B0D-40FB-BC2C-1D961986A3CE}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{C7118F30-2F4F-44C9-A984-4FADC51D0ED9}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OnlineCodingCompetition.Judge", "src\OnlineCodingCompetition.Judge\OnlineCodingCompetition.Judge.csproj", "{94889BB4-121D-48A1-9F76-6E3E122B1869}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OnlineCodingCompetition.Services.Tests", "tests\OnlineCodingCompetition.Services.Tests\OnlineCodingCompetition.Services.Tests.csproj", "{3268C7B2-B09C-4BF0-ABD1-B021B0F7F824}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{C786F352-48F3-4912-B3E7-C6E932A9E36B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OnlineCodingCompetition.Tests", "tests\OnlineCodingCompetition.Tests\OnlineCodingCompetition.Tests.csproj", "{F9AF371C-0A9D-4549-B95D-25B1D97962CC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OnlineCodingCompetition.Web.Tests", "tests\OnlineCodingCompetition.Web.Tests\OnlineCodingCompetition.Web.Tests.csproj", "{995A38D2-5E0B-4D5F-9359-468FDFD939EF}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -36,15 +40,25 @@ Global
 		{1B2A69D9-0B0D-40FB-BC2C-1D961986A3CE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{1B2A69D9-0B0D-40FB-BC2C-1D961986A3CE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1B2A69D9-0B0D-40FB-BC2C-1D961986A3CE}.Release|Any CPU.Build.0 = Release|Any CPU
-		{3268C7B2-B09C-4BF0-ABD1-B021B0F7F824}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{3268C7B2-B09C-4BF0-ABD1-B021B0F7F824}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{3268C7B2-B09C-4BF0-ABD1-B021B0F7F824}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{3268C7B2-B09C-4BF0-ABD1-B021B0F7F824}.Release|Any CPU.Build.0 = Release|Any CPU
+		{94889BB4-121D-48A1-9F76-6E3E122B1869}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{94889BB4-121D-48A1-9F76-6E3E122B1869}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{94889BB4-121D-48A1-9F76-6E3E122B1869}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{94889BB4-121D-48A1-9F76-6E3E122B1869}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F9AF371C-0A9D-4549-B95D-25B1D97962CC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F9AF371C-0A9D-4549-B95D-25B1D97962CC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F9AF371C-0A9D-4549-B95D-25B1D97962CC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F9AF371C-0A9D-4549-B95D-25B1D97962CC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{995A38D2-5E0B-4D5F-9359-468FDFD939EF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{995A38D2-5E0B-4D5F-9359-468FDFD939EF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{995A38D2-5E0B-4D5F-9359-468FDFD939EF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{995A38D2-5E0B-4D5F-9359-468FDFD939EF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{4770E20B-197D-4CB8-B7DC-A143CEC91F92} = {70BA40D6-BE0B-4A84-9AFF-77B47F55BDCF}
 		{E7A23F48-58E3-46DF-B666-EE34A3536F4C} = {70BA40D6-BE0B-4A84-9AFF-77B47F55BDCF}
 		{1B2A69D9-0B0D-40FB-BC2C-1D961986A3CE} = {70BA40D6-BE0B-4A84-9AFF-77B47F55BDCF}
-		{3268C7B2-B09C-4BF0-ABD1-B021B0F7F824} = {C7118F30-2F4F-44C9-A984-4FADC51D0ED9}
+		{94889BB4-121D-48A1-9F76-6E3E122B1869} = {70BA40D6-BE0B-4A84-9AFF-77B47F55BDCF}
+		{F9AF371C-0A9D-4549-B95D-25B1D97962CC} = {C786F352-48F3-4912-B3E7-C6E932A9E36B}
+		{995A38D2-5E0B-4D5F-9359-468FDFD939EF} = {C786F352-48F3-4912-B3E7-C6E932A9E36B}
 	EndGlobalSection
 EndGlobal

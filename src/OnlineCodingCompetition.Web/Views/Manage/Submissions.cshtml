@@ -1,0 +1,22 @@
+@model MonitoringPage
+@{
+    ViewData["Title"] = "Проверки";
+    ViewData["ShowUser"] = true;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Проверки</h1>
+    <a class="btn btn-outline-secondary" asp-action="Submissions">Обнови</a>
+</div>
+<div class="row g-3 mb-3">
+    <div class="col-4 col-md-2"><div class="stat"><div class="stat-label">В опашката</div><div class="stat-value">@Model.QueuedCount</div></div></div>
+    <div class="col-4 col-md-2"><div class="stat"><div class="stat-label">Проверяват се</div><div class="stat-value">@Model.RunningCount</div></div></div>
+    <div class="col-4 col-md-2"><div class="stat"><div class="stat-label">Системни грешки</div><div class="stat-value @(Model.SystemErrorCount > 0 ? "text-danger" : string.Empty)">@Model.SystemErrorCount</div></div></div>
+</div>
+@if (Model.Submissions.Count == 0)
+{
+    <p class="text-muted">Още няма решения във вашите състезания.</p>
+}
+else
+{
+    <partial name="_SubmissionsTable" model="Model.Submissions" view-data="ViewData" />
+}

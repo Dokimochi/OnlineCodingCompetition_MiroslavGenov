@@ -1,0 +1,52 @@
+@model IReadOnlyList<UserListItem>
+@{
+    ViewData["Title"] = "Потребители";
+    var roles = new[] { (RoleNames.Contestant, "Участник"), (RoleNames.Organizer, "Организатор"), (RoleNames.Administrator, "Администратор") };
+}
+<h1 class="h3 mb-3">Потребители (@Model.Count)</h1>
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr><th>Име</th><th>Имейл</th><th>Училище</th><th>Клас</th><th>Роля</th><th>Достъп</th><th>Регистриран</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                var isSelf = user.Id == User.GetUserId();
+                <tr>
+                    <td>@user.FullName</td>
+                    <td>@user.Email</td>
+                    <td>@(user.School ?? "–")</td>
+                    <td>@(user.Grade?.ToString() ?? "–")</td>
+                    <td>
+                        <form asp-action="SetRole" asp-route-id="@user.Id" method="post" class="d-flex gap-1">
+                            <select name="role" class="form-select form-select-sm" disabled="@isSelf" aria-label="Роля">
+                                @foreach (var (value, text) in roles)
+                                {
+                                    <option value="@value" selected="@(user.Role == value)">@text</option>
+                                }
+                            </select>
+                            @if (!isSelf)
+                            {
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Смени</button>
+                            }
+                        </form>
+                    </td>
+                    <td>
+                        @if (isSelf)
+                        {
+                            <span class="text-muted small">вие</span>
+                        }
+                        else
+                        {
+                            <form asp-action="SetLocked" asp-route-id="@user.Id" asp-route-locked="@(!user.IsLocked)" method="post">
+                                <button type="submit" class="btn btn-sm @(user.IsLocked ? "btn-outline-success" : "btn-outline-danger")">@(user.IsLocked ? "Отблокирай" : "Блокирай")</button>
+                            </form>
+                        }
+                    </td>
+                    <td class="small">@Time.Format(user.CreatedOn, "dd.MM.yyyy")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

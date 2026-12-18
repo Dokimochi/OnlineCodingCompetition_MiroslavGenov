@@ -1,8 +1,52 @@
+@model HomeViewModel
 @{
     ViewData["Title"] = "Начало";
 }
-
-<div class="text-center">
-    <h1 class="display-5">Платформа за онлайн състезания по програмиране</h1>
-    <p class="lead">Записвайте се за състезания, решавайте задачи и вижте резултата веднага след автоматичната проверка.</p>
+<div class="p-4 p-md-5 mb-4 bg-light border rounded-3">
+    <h1 class="display-6 fw-semibold">Състезания по програмиране за ученици</h1>
+    <p class="lead mb-3">Запишете се, решете задачите на C++, C#, Java, Python или JavaScript и вижте резултата веднага след автоматичната проверка.</p>
+    <a class="btn btn-primary" asp-controller="Contests" asp-action="Index">Всички състезания</a>
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <a class="btn btn-outline-secondary" asp-area="Identity" asp-page="/Account/Register">Регистрация</a>
+    }
 </div>
+
+@{
+    var sections = new[]
+    {
+        ("Течащи сега", Model.Running, "Няма състезание, което тече в момента."),
+        ("Предстоящи", Model.Upcoming, "Няма предстоящи състезания."),
+        ("Последно приключили", Model.Finished, "Още няма приключили състезания."),
+    };
+}
+@foreach (var (title, contests, empty) in sections)
+{
+    <h2 class="h4 mt-4">@title</h2>
+    @if (contests.Count == 0)
+    {
+        <p class="text-muted">@empty</p>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var contest in contests)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="mb-2"><partial name="_ContestStatus" model="contest.Status" /></div>
+                            <h3 class="h5 card-title">
+                                <a asp-controller="Contests" asp-action="Details" asp-route-id="@contest.Id" class="stretched-link text-decoration-none">@contest.Title</a>
+                            </h3>
+                            <p class="card-text small text-muted mb-0">
+                                @Time.Format(contest.StartTime) – @Time.Format(contest.EndTime)<br />
+                                @contest.ProblemsCount задачи · @contest.ParticipantsCount участници
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}

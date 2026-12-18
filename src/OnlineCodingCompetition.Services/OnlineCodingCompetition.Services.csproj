@@ -4,6 +4,10 @@
     <ProjectReference Include="..\OnlineCodingCompetition.Data\OnlineCodingCompetition.Data.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="OnlineCodingCompetition.Tests" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>

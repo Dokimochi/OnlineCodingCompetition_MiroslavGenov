@@ -16,7 +16,15 @@ public static class DatabaseExtensions
         var services = scope.ServiceProvider;
 
         var dbContext = services.GetRequiredService<ApplicationDbContext>();
-        await dbContext.Database.MigrateAsync();
+        if (dbContext.Database.IsSqlServer())
+        {
+            await dbContext.Database.MigrateAsync();
+        }
+        else
+        {
+            // Миграциите са за SQL Server. Интеграционните тестове използват SQLite в паметта.
+            await dbContext.Database.EnsureCreatedAsync();
+        }
 
         var options = services.GetRequiredService<IOptions<SeedingOptions>>().Value;
         if (options.Enabled)

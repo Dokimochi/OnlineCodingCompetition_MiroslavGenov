@@ -1,0 +1,28 @@
+@model IReadOnlyList<NotificationItem>
+@{
+    ViewData["Title"] = "Известия";
+}
+<h1 class="h3 mb-3">Известия</h1>
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Нямате известия.</p>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var item in Model)
+        {
+            <div class="list-group-item @(item.IsRead ? string.Empty : "list-group-item-primary")">
+                <div class="d-flex justify-content-between">
+                    <strong>@item.Title</strong>
+                    <span class="small text-muted">@Time.Format(item.CreatedOn)</span>
+                </div>
+                <div>@item.Message</div>
+                @if (item.Link != null && item.Link.StartsWith('/'))
+                {
+                    <a href="@item.Link" class="small">Отвори</a>
+                }
+            </div>
+        }
+    </div>
+}

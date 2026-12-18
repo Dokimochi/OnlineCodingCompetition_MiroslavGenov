@@ -1,0 +1,95 @@
+@model SubmissionDetails
+@{
+    ViewData["Title"] = $"Решение #{Model.Id}";
+    var isFinal = Model.Status.IsFinal();
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Contests" asp-action="Details" asp-route-id="@Model.ContestId">@Model.ContestTitle</a></li>
+        <li class="breadcrumb-item"><a asp-controller="Problems" asp-action="Details" asp-route-id="@Model.ProblemId">@Model.ProblemTitle</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Решение #@Model.Id</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+    <h1 class="h3 mb-0">Решение #@Model.Id</h1>
+    <span id="submission-status" data-status-url="@Url.Action("Status", new { id = Model.Id })" data-final="@isFinal.ToString().ToLowerInvariant()">
+        <partial name="_SubmissionStatus" model="Model.Status" />
+    </span>
+    @if (!isFinal)
+    {
+        <span class="spinner-border spinner-border-sm text-secondary" role="status" aria-label="Проверява се"></span>
+    }
+    @if (Model.CanRejudge)
+    {
+        <form asp-controller="Manage" asp-action="Rejudge" asp-route-id="@Model.Id" asp-route-returnUrl="@Context.Request.Path" method="post">
+            <button class="btn btn-sm btn-outline-secondary" type="submit">Провери отново</button>
+        </form>
+    }
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-md-3"><div class="stat"><div class="stat-label">Точки</div><div class="stat-value">@(Model.Points?.ToString() ?? "–") / @Model.MaxPoints</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat"><div class="stat-label">Най-голямо време</div><div class="stat-value">@(Model.ExecutionTimeMs.HasValue ? $"{Model.ExecutionTimeMs} ms" : "–")</div><div class="small text-muted">лимит @Model.TimeLimitMs ms</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat"><div class="stat-label">Най-голяма памет</div><div class="stat-value">@(Model.MemoryUsedKb > 0 ? $"{Model.MemoryUsedKb / 1024.0:0.0} MB" : "–")</div><div class="small text-muted">лимит @Model.MemoryLimitMb MB</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat"><div class="stat-label">Език</div><div class="stat-value fs-6">@Model.LanguageName</div><div class="small text-muted">@Model.UserName</div></div></div>
+</div>
+<p class="small text-muted">
+    Изпратено: @Time.Format(Model.SubmittedOn, "dd.MM.yyyy HH:mm:ss") · Проверено: @Time.Format(Model.JudgedOn, "dd.MM.yyyy HH:mm:ss")
+    @if (Model.IsPractice)
+    {
+        <span class="badge bg-info text-dark ms-1">тренировка</span>
+    }
+</p>
+
+@if (!string.IsNullOrWhiteSpace(Model.CompilerOutput))
+{
+    <h2 class="h6">@(Model.Status == SubmissionStatus.CompilationError ? "Грешка при компилиране" : Model.Status == SubmissionStatus.SystemError ? "Съобщение от проверката" : "Съобщения на компилатора")</h2>
+    <pre class="compiler-output">@Model.CompilerOutput</pre>
+}
+
+@if (Model.Tests.Count > 0)
+{
+    <h2 class="h5 mt-3">Тестове</h2>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle">
+            <thead>
+                <tr><th>Тест</th><th>Резултат</th><th class="text-end">Време</th><th class="text-end">Памет</th><th class="text-end">Точки</th><th>Бележка</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var test in Model.Tests)
+                {
+                    <tr>
+                        <td>@test.Number @(test.IsSample ? "(примерен)" : string.Empty)</td>
+                        <td><partial name="_Verdict" model="test.Verdict" /></td>
+                        <td class="text-end">@test.TimeMs ms</td>
+                        <td class="text-end" title="Измерва се периодично; при много бърза програма може да не се засече.">@(test.MemoryKb > 0 ? $"{test.MemoryKb / 1024.0:0.0} MB" : "–")</td>
+                        <td class="text-end">@test.Points / @test.MaxPoints</td>
+                        <td class="small">
+                            @test.Message
+                            @if (test.Input != null && test.Verdict != TestVerdict.Accepted)
+                            {
+                                <details>
+                                    <summary>Вход и очакван изход</summary>
+                                    <pre class="sample mb-1">@test.Input</pre>
+                                    <pre class="sample">@test.ExpectedOutput</pre>
+                                </details>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else if (!isFinal)
+{
+    <p class="text-muted">Решението чака проверка. Страницата ще се обнови сама.</p>
+}
+
+<h2 class="h5 mt-3">Код</h2>
+<pre class="source-code">@Model.SourceCode</pre>
+
+@section Scripts {
+    <script src="~/js/submission-status.js" asp-append-version="true"></script>
+}
